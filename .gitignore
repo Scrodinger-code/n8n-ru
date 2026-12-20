@@ -3,3 +3,6 @@
 node_modules/
 *.log
 dist/
+
+/test/.session.json
+/test/results/
