@@ -6,7 +6,7 @@
 
 Неофициальная локализация для [n8n 3.6.8](https://github.com/n8n-io/n8n/releases/tag/n8n%403.6.8) в Docker. Язык можно сменить в настройках профиля.
 
-[Смена языка](#как-сменить-язык)　·　**[Последний релиз](https://github.com/Scrodinger-code/n8n-ru/releases/latest)**　·　[Все релизы](https://github.com/Scrodinger-code/n8n-ru/releases)　·　[Быстрый старт](#быстрый-старт)　·　[Docker Compose](#docker-compose)
+[Дорожная карта](ROADMAP.md)　·　[Смена языка](#как-сменить-язык)　·　**[Последний релиз](https://github.com/Scrodinger-code/n8n-ru/releases/latest)**　·　[Все релизы](https://github.com/Scrodinger-code/n8n-ru/releases)　·　[Быстрый старт](#быстрый-старт)　·　[Docker Compose](#docker-compose)
 
 </div>
 
