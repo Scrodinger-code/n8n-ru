@@ -1,0 +1,8 @@
+FROM docker.n8n.io/n8nio/n8n:3.6.8@sha256:e58f2e66fe8f22ddc13445a3eb7bdbb9417e68fb24565fd680b1db87767ede04
+LABEL org.opencontainers.image.description="Unofficial n8n 3.6.8 modification: Russian editor strings by the n8n-ru contributors"
+USER root
+COPY locales/ru.json /opt/n8n-ru/locales/ru.json
+COPY scripts/patch.mjs /opt/n8n-ru/scripts/patch.mjs
+COPY LICENSE.md NOTICE.md /opt/n8n-ru/
+RUN node /opt/n8n-ru/scripts/patch.mjs
+USER node

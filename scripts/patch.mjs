@@ -1,0 +1,42 @@
+// Неофициальная модификация UI для n8n 3.6.8. См. LICENSE.md и NOTICE.md.
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { strict as assert } from 'node:assert';
+
+const ui = process.argv[2] ?? '/usr/local/lib/node_modules/n8n/node_modules/n8n-editor-ui/dist';
+const file = join(ui, 'assets', 'app-CqAvvHyk.js');
+const src = readFileSync(file, 'utf8');
+const ru = readFileSync(new URL('../locales/ru.json', import.meta.url), 'utf8');
+assert.equal(Object.keys(JSON.parse(ru)).length, 13182, 'Unexpected dictionary size');
+const start = src.indexOf('{"agents.hitl.destinationHint":');
+const last = src.indexOf('"settings.context.skills.catalog.categories.design":', start);
+const end = src.indexOf('};function', last) + 1;
+assert(start >= 0 && last > start && end > last, 'Unsupported editor bundle');
+const en = src.slice(start, end);
+assert.equal(createHash('sha256').update(en).digest('hex'),
+  'c071a8608e647d9d248cacda266becacd0bb0306de2ecec67fd82180b368acb2',
+  'English dictionary changed. Review the new release before patching.');
+assert(!src.includes('/* n8n-ru:3.6.8 */'), 'Already patched');
+assert(!existsSync(file + '.br') && !existsSync(file + '.gz'), 'Unexpected precompressed assets');
+
+// English stays available. A browser preference only affects this origin.
+// Keep n8n's internal locale and API requests unchanged.
+function englishPreferred() {
+  try {
+    const key = 'flowbit.n8n.uiLanguage';
+    const selected = new URLSearchParams(location.search).get('ui-lang');
+    if (selected === 'en' || selected === 'ru') {
+      localStorage.setItem(key, selected);
+    }
+    return localStorage.getItem(key) === 'en';
+  } catch {
+    return false;
+  }
+}
+const dict = JSON.stringify(JSON.stringify(JSON.parse(ru))).replaceAll('<', '\\u003c');
+const expr = '/* n8n-ru:3.6.8 */((' + englishPreferred.toString() + ')()?' +
+  en + ':JSON.parse(' + dict + '))';
+writeFileSync(file + '.ru.tmp', src.slice(0, start) + expr + src.slice(end), {flag:'wx', mode:0o644});
+renameSync(file + '.ru.tmp', file);
+console.log('n8n 3.6.8 · Russian UI ready');
