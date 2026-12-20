@@ -6,3 +6,7 @@
 !scripts/patch.mjs
 !locales/
 !locales/ru.json
+!scripts/nodes.mjs
+!locales/nodes.ru.json
+!locales/overrides.ru.json
+!scripts/check-nodes.mjs

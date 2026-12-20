@@ -1,0 +1,29 @@
+{
+  "httpRequest": {
+    "None": "Без аутентификации",
+    "Body": "Тело запроса",
+    "Response": "Ответ",
+    "Method": "Метод",
+    "Send Body": "Передавать тело запроса"
+  },
+  "webhook": {
+    "None": "Без аутентификации",
+    "Path": "Путь вебхука",
+    "Respond": "Когда отвечать"
+  },
+  "wait": {
+    "Amount": "Длительность ожидания"
+  },
+  "telegram": {
+    "Chat ID": "ID чата",
+    "Message": "Сообщение",
+    "Send Message": "Отправить сообщение"
+  },
+  "postgres": {
+    "Schema": "Схема базы данных"
+  },
+  "scheduleTrigger": {
+    "Trigger at Hour": "Час запуска",
+    "Trigger at Minute": "Минута запуска"
+  }
+}

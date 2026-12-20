@@ -1,5 +1,6 @@
 // Неофициальная модификация UI для n8n 3.6.8. См. LICENSE.md и NOTICE.md.
 import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { translateBaseNodes } from './nodes.mjs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
@@ -35,8 +36,22 @@ function englishPreferred() {
   }
 }
 const dict = JSON.stringify(JSON.stringify(JSON.parse(ru))).replaceAll('<', '\\u003c');
-const expr = '/* n8n-ru:3.6.8 */((' + englishPreferred.toString() + ')()?' +
+const hook = 're=(t=[])=>{let n=Rdt(t);';
+assert.equal(src.split(hook).length, 2, 'Node registry hook changed');
+const loadDictionary = name => {
+  const values = JSON.parse(readFileSync(new URL('../locales/' + name + '.ru.json', import.meta.url)));
+  return 'JSON.parse(' + JSON.stringify(JSON.stringify(values)).replaceAll('<', '\\u003c') + ')';
+};
+const expr = '/* n8n-ru:3.6.8 */(__fbEnglish?' +
   en + ':JSON.parse(' + dict + '))';
-writeFileSync(file + '.ru.tmp', src.slice(0, start) + expr + src.slice(end), {flag:'wx', mode:0o644});
+const setup = 'const __fbEnglish=(' + englishPreferred.toString() + ')();' +
+  'const __fbTranslate=__fbEnglish?items=>items:((strings,overrides)=>items=>(' +
+  translateBaseNodes.toString() + ')(items,strings,overrides))(' +
+  loadDictionary('nodes') + ',' + loadDictionary('overrides') + ');';
+const tail = src.slice(end).replace(hook, () => hook.replace('Rdt(t)', 'Rdt(__fbTranslate(t))'));
+assert.notEqual(tail, src.slice(end));
+assert(src.slice(0,start).endsWith('var die='));
+const patched = src.slice(0, start - 8) + setup + 'var die=' + expr + tail;
+writeFileSync(file + '.ru.tmp', patched, {flag:'wx', mode:0o644});
 renameSync(file + '.ru.tmp', file);
 console.log('n8n 3.6.8 · Russian UI ready');
