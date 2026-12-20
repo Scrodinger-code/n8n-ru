@@ -1,4 +1,5 @@
 // Неофициальная модификация UI для n8n 3.6.8. См. LICENSE.md и NOTICE.md.
+import { patchProfile } from './profile.mjs';
 import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { translateBaseNodes } from './nodes.mjs';
 import { join } from 'node:path';
@@ -51,7 +52,7 @@ const setup = 'const __fbEnglish=(' + englishPreferred.toString() + ')();' +
 const tail = src.slice(end).replace(hook, () => hook.replace('Rdt(t)', 'Rdt(__fbTranslate(t))'));
 assert.notEqual(tail, src.slice(end));
 assert(src.slice(0,start).endsWith('var die='));
-const patched = src.slice(0, start - 8) + setup + 'var die=' + expr + tail;
+const patched = patchProfile(ui, src.slice(0, start - 8) + setup + 'var die=' + expr + tail);
 writeFileSync(file + '.ru.tmp', patched, {flag:'wx', mode:0o644});
 renameSync(file + '.ru.tmp', file);
 console.log('n8n 3.6.8 · Russian UI ready');

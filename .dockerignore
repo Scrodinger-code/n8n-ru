@@ -10,3 +10,4 @@
 !locales/nodes.ru.json
 !locales/overrides.ru.json
 !scripts/check-nodes.mjs
+!scripts/profile.mjs

@@ -16,3 +16,5 @@ jobs:
       - run: docker build --network none -t n8n-ru:3.6.8 .
       - run: |
           docker run --rm --network none --entrypoint node n8n-ru:3.6.8 --check /usr/local/lib/node_modules/n8n/node_modules/n8n-editor-ui/dist/assets/app-CqAvvHyk.js
+      - run: |
+          docker run --rm --network none --entrypoint sh n8n-ru:3.6.8 -ec 'node --check /usr/local/lib/node_modules/n8n/node_modules/n8n-editor-ui/dist/assets/SettingsPersonalView-ru-*.js'
