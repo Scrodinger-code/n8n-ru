@@ -3,7 +3,7 @@ LABEL org.opencontainers.image.description="Unofficial n8n 3.6.8 modification: R
 USER root
 COPY locales/ru.json /opt/n8n-ru/locales/ru.json
 COPY scripts/patch.mjs /opt/n8n-ru/scripts/patch.mjs
-COPY locales/nodes.ru.json locales/overrides.ru.json /opt/n8n-ru/locales/
+COPY locales/langchain.ru.json locales/nodes.ru.json locales/overrides.ru.json /opt/n8n-ru/locales/
 COPY scripts/nodes.mjs /opt/n8n-ru/scripts/
 COPY scripts/profile.mjs /opt/n8n-ru/scripts/profile.mjs
 COPY LICENSE LICENSE.md NOTICE.md /opt/n8n-ru/

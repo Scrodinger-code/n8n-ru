@@ -1,7 +1,7 @@
 // Неофициальная модификация UI для n8n 3.6.8. См. LICENSE.md и NOTICE.md.
 import { patchProfile } from './profile.mjs';
 import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
-import { translateBaseNodes } from './nodes.mjs';
+import { translateNodes } from './nodes.mjs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
@@ -46,9 +46,9 @@ const loadDictionary = name => {
 const expr = '/* n8n-ru:3.6.8 */(__fbEnglish?' +
   en + ':JSON.parse(' + dict + '))';
 const setup = 'const __fbEnglish=(' + englishPreferred.toString() + ')();' +
-  'const __fbTranslate=__fbEnglish?items=>items:((strings,overrides)=>items=>(' +
-  translateBaseNodes.toString() + ')(items,strings,overrides))(' +
-  loadDictionary('nodes') + ',' + loadDictionary('overrides') + ');';
+  'const __fbTranslate=__fbEnglish?items=>items:((strings,overrides,aiStrings)=>items=>(' +
+  translateNodes.toString() + ')(items,strings,overrides,aiStrings))(' +
+  loadDictionary('nodes') + ',' + loadDictionary('overrides') + ',' + loadDictionary('langchain') + ');';
 const tail = src.slice(end).replace(hook, () => hook.replace('Rdt(t)', 'Rdt(__fbTranslate(t))'));
 assert.notEqual(tail, src.slice(end));
 assert(src.slice(0,start).endsWith('var die='));

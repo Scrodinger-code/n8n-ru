@@ -38,9 +38,35 @@ export default async function setup(config) {
     expect(response.ok(), 'Could not create fixture').toBeTruthy();
     const { data } = await response.json();
     expect(data.active).toBe(false);
+    const aiNodes = [
+      ['AI Agent', 'agent', 3.1, [400, 0], { promptType: 'define', text: 'Test prompt: Leave this text unchanged.' }],
+      ['OpenAI Chat Model', 'lmChatOpenAi', 1.3, [200, 220],
+        { model: { __rl: true, mode: 'list', value: 'gpt-4o-mini' }, responsesApiEnabled: true }],
+      ['Simple Memory', 'memoryBufferWindow', 1.4, [420, 220],
+        { sessionIdType: 'customKey', sessionKey: '={{ $json.sessionId }}', contextWindowLength: 5 }],
+      ['Qdrant Vector Store', 'vectorStoreQdrant', 1.4, [640, 220],
+        { mode: 'retrieve-as-tool', toolDescription: 'Search test documents',
+          qdrantCollection: { __rl: true, mode: 'id', value: 'demo_docs' } }],
+      ['Embeddings OpenAI', 'embeddingsOpenAi', 1.2, [720, 440], { model: 'text-embedding-3-small' }],
+    ].map(([name, type, typeVersion, position, parameters]) => ({
+      id: randomUUID(), name, type: '@n8n/n8n-nodes-langchain.' + type, typeVersion, position, parameters,
+    }));
+    const connect = (type, node = 'AI Agent') => ({ [type]: [[{ node, type, index: 0 }]] });
+    const connections = {
+      'OpenAI Chat Model': connect('ai_languageModel'),
+      'Simple Memory': connect('ai_memory'),
+      'Qdrant Vector Store': connect('ai_tool'),
+      'Embeddings OpenAI': connect('ai_embedding', 'Qdrant Vector Store'),
+    };
+    const aiResponse = await api.post('/rest/workflows', {
+      data: { name: 'AI demo', nodes: aiNodes, connections, settings: { executionOrder: 'v1' } },
+    });
+    expect(aiResponse.ok()).toBeTruthy();
+    const { data: ai } = await aiResponse.json();
+    expect(ai.active).toBe(false);
     // Session stays inside this disposable test container, outside the screenshot directory.
     writeFileSync('.session.json', JSON.stringify({
-      browserId, id: data.id, nodes, cookies: (await api.storageState()).cookies,
+      browserId, id: data.id, nodes, ai: { id: ai.id, nodes: aiNodes, connections }, cookies: (await api.storageState()).cookies,
     }), { mode: 0o600, flag: 'wx' });
   } finally {
     await api.dispose();

@@ -1,7 +1,7 @@
 // Runs in the editor only, before n8n indexes its node descriptions.
 // Keep the original API objects untouched, including defaults, expressions and option values.
-export function translateBaseNodes(types, strings, overrides) {
-  function translate(record, kind, local) {
+export function translateNodes(types, strings, overrides, aiStrings) {
+  function translate(record, kind, strings, local) {
     const copy = { ...record };
     const fields = kind === 'node' ? ['description'] :
       kind === 'message' ? ['message'] : ['displayName', 'description', 'hint', 'placeholder'];
@@ -20,16 +20,20 @@ export function translateBaseNodes(types, strings, overrides) {
     for (const key of ['properties', 'options', 'values', 'modes', 'hints']) {
       if (!Array.isArray(record[key])) continue;
       copy[key] = record[key].map(item => item && typeof item === 'object'
-        ? translate(item, key === 'hints' ? 'message' : key, local) : item);
+        ? translate(item, key === 'hints' ? 'message' : key, strings, local) : item);
     }
     if (record.typeOptions?.slowLoadNotice?.message) {
       copy.typeOptions = { ...record.typeOptions,
-        slowLoadNotice: translate(record.typeOptions.slowLoadNotice, 'message', local) };
+        slowLoadNotice: translate(record.typeOptions.slowLoadNotice, 'message', strings, local) };
     }
     return copy;
   }
   return types.map(node => {
-    if (!node?.name?.startsWith('n8n-nodes-base.') || node.hidden) return node;
-    return translate(node, 'node', overrides[node.name.slice('n8n-nodes-base.'.length)]);
+    if (!node?.name || node.hidden) return node;
+    if (aiStrings && node.name.startsWith('@n8n/n8n-nodes-langchain.')) {
+      return translate(node, 'node', aiStrings);
+    }
+    if (!node.name.startsWith('n8n-nodes-base.')) return node;
+    return translate(node, 'node', strings, overrides[node.name.slice('n8n-nodes-base.'.length)]);
   });
 }

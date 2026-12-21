@@ -12,3 +12,4 @@
 !locales/overrides.ru.json
 !scripts/check-nodes.mjs
 !scripts/profile.mjs
+!locales/langchain.ru.json
